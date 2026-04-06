@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin – RésidenceDuSoleil</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="admin-body admin-dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-logo">
+      <span class="logo-sun">☀</span>
+      <span>RDS Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" onclick="showSection('stats', this)">
+        <i class="fas fa-chart-pie"></i> <span>Tableau de bord</span>
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('properties', this)">
+        <i class="fas fa-home"></i> <span>Propriétés</span>
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('bookings', this)">
+        <i class="fas fa-calendar-alt"></i> <span>Demandes</span>
+        <span class="nav-badge" id="pendingBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" onclick="showSection('settings', this)">
+        <i class="fas fa-cog"></i> <span>Paramètres</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button onclick="adminLogout()" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i> <span>Déconnexion</span>
+      </button>
+      <a href="../index.html" target="_blank" class="view-site-btn">
+        <i class="fas fa-external-link-alt"></i> <span>Voir le site</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="admin-topbar">
+    <button onclick="toggleSidebar()" class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title" id="topbarTitle">Tableau de bord</div>
+    <div class="topbar-right">
+      <div class="admin-notif" onclick="showSection('bookings')">
+        <i class="fas fa-bell"></i>
+        <span class="notif-count" id="adminNotifCount">0</span>
+      </div>
+      <div class="admin-avatar">A</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- STATS SECTION -->
+    <section id="section-stats" class="admin-section active">
+      <h2 class="admin-section-title">Vue d'ensemble</h2>
+      <div class="stats-cards">
+        <div class="stat-card gold">
+          <div class="stat-card-icon"><i class="fas fa-home"></i></div>
+          <div class="stat-card-info">
+            <div class="stat-card-num" id="statTotal">0</div>
+            <div class="stat-card-label">Propriétés totales</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-card-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-card-info">
+            <div class="stat-card-num" id="statAvail">0</div>
+            <div class="stat-card-label">Disponibles</div>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-card-icon"><i class="fas fa-key"></i></div>
+          <div class="stat-card-info">
+            <div class="stat-card-num" id="statRented">0</div>
+            <div class="stat-card-label">Loués</div>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-card-icon"><i class="fas fa-inbox"></i></div>
+          <div class="stat-card-info">
+            <div class="stat-card-num" id="statRequests">0</div>
+            <div class="stat-card-label">Demandes totales</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dash-card">
+          <h3>Dernières demandes</h3>
+          <div id="recentBookings"></div>
+        </div>
+        <div class="dash-card">
+          <h3>Répartition par type</h3>
+          <div class="chart-wrap" id="typeChart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPERTIES SECTION -->
+    <section id="section-properties" class="admin-section">
+      <div class="section-toolbar">
+        <h2 class="admin-section-title">Gestion des Propriétés</h2>
+        <button class="btn-primary" onclick="openPropertyModal()">
+          <i class="fas fa-plus"></i> Ajouter
+        </button>
+      </div>
+      <div class="admin-search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="adminPropSearch" placeholder="Rechercher..." oninput="renderAdminProperties()" />
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Nom</th>
+              <th>Type</th>
+              <th>Chambres</th>
+              <th>Surface</th>
+              <th>Prix (DT)</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="propertiesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BOOKINGS SECTION -->
+    <section id="section-bookings" class="admin-section">
+      <h2 class="admin-section-title">Demandes de Location</h2>
+      <div class="bookings-filter-tabs">
+        <button onclick="filterBookings('all', this)" class="tab-btn active">Toutes</button>
+        <button onclick="filterBookings('pending', this)" class="tab-btn">En attente</button>
+        <button onclick="filterBookings('accepted', this)" class="tab-btn">Acceptées</button>
+        <button onclick="filterBookings('rejected', this)" class="tab-btn">Refusées</button>
+      </div>
+      <div id="bookingsList" class="bookings-list"></div>
+    </section>
+
+    <!-- SETTINGS SECTION -->
+    <section id="section-settings" class="admin-section">
+      <h2 class="admin-section-title">Paramètres du Site</h2>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3><i class="fas fa-building"></i> Informations du site</h3>
+          <div class="form-group">
+            <label>Titre du site</label>
+            <input type="text" id="setSiteTitle" placeholder="RésidenceDuSoleil" />
+          </div>
+          <div class="form-group">
+            <label>Adresse</label>
+            <input type="text" id="setAddress" placeholder="Adresse..." />
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" id="setPhone" placeholder="+216..." />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="setEmail" placeholder="contact@..." />
+          </div>
+          <button class="btn-primary" onclick="saveSettings()">
+            <i class="fas fa-save"></i> Sauvegarder
+          </button>
+        </div>
+
+        <div class="settings-card">
+          <h3><i class="fas fa-shield-alt"></i> Sécurité Admin</h3>
+          <div class="form-group">
+            <label>Nom d'utilisateur</label>
+            <input type="text" id="setAdminUser" placeholder="admin" />
+          </div>
+          <div class="form-group">
+            <label>Nouveau mot de passe</label>
+            <input type="password" id="setAdminPass" placeholder="••••••••" />
+          </div>
+          <div class="form-group">
+            <label>Confirmer</label>
+            <input type="password" id="setAdminPassConf" placeholder="••••••••" />
+          </div>
+          <button class="btn-primary" onclick="saveCredentials()">
+            <i class="fas fa-key"></i> Modifier
+          </button>
+        </div>
+
+        <div class="settings-card">
+          <h3><i class="fas fa-trash-alt"></i> Gestion des données</h3>
+          <p style="color:var(--text-muted);margin-bottom:1rem;">Réinitialiser les données de l'application.</p>
+          <button class="btn-danger" onclick="clearAllBookings()">
+            <i class="fas fa-trash"></i> Effacer toutes les demandes
+          </button>
+          <button class="btn-danger" style="margin-top:0.75rem" onclick="resetProperties()">
+            <i class="fas fa-redo"></i> Réinitialiser les propriétés
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PROPERTY MODAL -->
+  <div id="propertyModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closePropertyModal()"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Ajouter une propriété</h3>
+        <button onclick="closePropertyModal()" class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="propId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" id="propName" placeholder="Ex: Villa Jasmin" required />
+          </div>
+          <div class="form-group">
+            <label>Type *</label>
+            <select id="propType">
+              <option value="Appartement">Appartement</option>
+              <option value="Studio">Studio</option>
+              <option value="Villa">Villa</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Chambres *</label>
+            <input type="number" id="propRooms" min="1" max="10" placeholder="3" required />
+          </div>
+          <div class="form-group">
+            <label>Surface (m²) *</label>
+            <input type="number" id="propSize" placeholder="85" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prix mensuel (DT) *</label>
+            <input type="number" id="propPrice" placeholder="1200" required />
+          </div>
+          <div class="form-group">
+            <label>Disponibilité</label>
+            <select id="propAvail">
+              <option value="Disponible">Disponible</option>
+              <option value="Loué">Loué</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="propDesc" rows="3" placeholder="Description du logement..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>URL Image principale</label>
+          <input type="text" id="propImg" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>URLs images supplémentaires (séparées par ,)</label>
+          <input type="text" id="propImgs" placeholder="https://img2.jpg, https://img3.jpg" />
+        </div>
+        <div class="form-group">
+          <label>Équipements</label>
+          <div class="features-check">
+            <label><input type="checkbox" value="wifi" class="prop-feat" /> WiFi</label>
+            <label><input type="checkbox" value="parking" class="prop-feat" /> Parking</label>
+            <label><input type="checkbox" value="furnished" class="prop-feat" /> Meublé</label>
+            <label><input type="checkbox" value="security" class="prop-feat" /> Sécurité 24h</label>
+            <label><input type="checkbox" value="pool" class="prop-feat" /> Piscine</label>
+            <label><input type="checkbox" value="ac" class="prop-feat" /> Climatisation</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closePropertyModal()" class="btn-ghost">Annuler</button>
+        <button onclick="saveProperty()" class="btn-primary"><i class="fas fa-save"></i> Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

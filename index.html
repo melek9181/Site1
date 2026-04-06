@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RésidenceDuSoleil – Louez Votre Maison de Rêve</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- NOTIFICATION BELL -->
+  <div id="notification-bell" class="notif-bell" onclick="toggleNotifications()">
+    <i class="fas fa-bell"></i>
+    <span class="notif-count" id="notif-count">0</span>
+  </div>
+  <div id="notif-panel" class="notif-panel hidden">
+    <h4>Notifications</h4>
+    <div id="notif-list"><p class="no-notif">Aucune notification</p></div>
+  </div>
+
+  <!-- DARK MODE -->
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+    <i class="fas fa-moon"></i>
+  </button>
+
+  <!-- NAV -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <span class="logo-sun">☀</span>
+      <span>RésidenceDuSoleil</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="active">Accueil</a>
+      <a href="rentals.html">Logements</a>
+      <a href="#contact">Contact</a>
+      <a href="admin/login.html" class="btn-admin"><i class="fas fa-lock"></i> Admin</a>
+    </div>
+    <button class="nav-burger" onclick="toggleNav()"><i class="fas fa-bars"></i></button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Bienvenue chez</p>
+      <h1 class="hero-title">RésidenceDuSoleil</h1>
+      <p class="hero-sub">Louez Votre Maison de Rêve</p>
+      <p class="hero-desc">Des appartements, studios et villas d'exception, sélectionnés pour leur confort et leur élégance.</p>
+      <div class="hero-actions">
+        <a href="rentals.html" class="btn-primary">Voir les Logements <i class="fas fa-arrow-right"></i></a>
+        <a href="#stats" class="btn-ghost">En savoir plus</a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>Défiler</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH BAR -->
+  <section class="search-section">
+    <div class="search-card">
+      <div class="search-field">
+        <label>Type</label>
+        <select id="sType" onchange="quickSearch()">
+          <option value="">Tous</option>
+          <option value="Appartement">Appartement</option>
+          <option value="Studio">Studio</option>
+          <option value="Villa">Villa</option>
+        </select>
+      </div>
+      <div class="search-field">
+        <label>Chambres</label>
+        <select id="sRooms" onchange="quickSearch()">
+          <option value="">Toutes</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4+</option>
+        </select>
+      </div>
+      <div class="search-field">
+        <label>Budget max (DT)</label>
+        <input type="number" id="sPrice" placeholder="Ex: 2000" oninput="quickSearch()" />
+      </div>
+      <a href="rentals.html" class="btn-search" id="searchBtn">
+        <i class="fas fa-search"></i> Rechercher
+      </a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section" id="stats">
+    <div class="stat-item">
+      <div class="stat-number" data-target="48">0</div>
+      <div class="stat-label">Propriétés</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="320">0</div>
+      <div class="stat-label">Clients satisfaits</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="12">0</div>
+      <div class="stat-label">Années d'expérience</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="98">0</div>
+      <div class="stat-label">% Satisfaction</div>
+    </div>
+  </section>
+
+  <!-- FEATURED PROPERTIES -->
+  <section class="featured-section">
+    <div class="section-header">
+      <p class="section-eyebrow">Sélection du moment</p>
+      <h2 class="section-title">Nos Logements Vedettes</h2>
+    </div>
+    <div class="properties-grid" id="featuredGrid">
+      <!-- Injected by JS -->
+    </div>
+    <div class="section-cta">
+      <a href="rentals.html" class="btn-primary">Voir tous les logements</a>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="why-section">
+    <div class="why-left">
+      <p class="section-eyebrow">Pourquoi nous choisir</p>
+      <h2 class="section-title">L'Excellence au Service de Votre Confort</h2>
+      <p class="why-desc">Depuis 12 ans, RésidenceDuSoleil sélectionne pour vous les meilleurs logements avec un service personnalisé et des garanties uniques.</p>
+      <ul class="why-list">
+        <li><i class="fas fa-shield-alt"></i> Propriétés vérifiées et sécurisées</li>
+        <li><i class="fas fa-headset"></i> Support 7j/7 disponible</li>
+        <li><i class="fas fa-file-contract"></i> Contrats transparents</li>
+        <li><i class="fas fa-medal"></i> Qualité haut de gamme garantie</li>
+      </ul>
+      <a href="rentals.html" class="btn-primary">Découvrir</a>
+    </div>
+    <div class="why-right">
+      <div class="why-img-stack">
+        <div class="why-img why-img-1"></div>
+        <div class="why-img why-img-2"></div>
+        <div class="why-badge"><span class="badge-num">12</span><span>Ans<br>d'expertise</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section">
+    <div class="section-header">
+      <p class="section-eyebrow">Témoignages</p>
+      <h2 class="section-title">Ce Que Disent Nos Clients</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p>"Un service exceptionnel. L'appartement était exactement comme décrit, propre et bien équipé. Je recommande vivement !"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">S</div>
+          <div><strong>Sonia Ben Ali</strong><br><small>Tunis</small></div>
+        </div>
+      </div>
+      <div class="testimonial-card featured-testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"La villa était magnifique. Piscine, vue mer, luxe total. L'équipe a été disponible et professionnelle du début à la fin."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">K</div>
+          <div><strong>Karim Mansouri</strong><br><small>Sousse</small></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="stars">★★★★☆</div>
+        <p>"Très bon rapport qualité-prix. Le studio était moderne et bien situé. Je reviendrai certainement pour mon prochain séjour."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">L</div>
+          <div><strong>Leila Trabelsi</strong><br><small>Sfax</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div class="contact-left">
+      <p class="section-eyebrow">Nous contacter</p>
+      <h2 class="section-title">Parlons de Votre Projet</h2>
+      <div class="contact-infos">
+        <div class="contact-info-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <span id="contact-address">Avenue Habib Bourguiba, Tunis 1000</span>
+        </div>
+        <div class="contact-info-item">
+          <i class="fas fa-phone"></i>
+          <span id="contact-phone">+216 71 000 000</span>
+        </div>
+        <div class="contact-info-item">
+          <i class="fas fa-envelope"></i>
+          <span id="contact-email">contact@residencedusoleil.tn</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-right">
+      <form class="contact-form" onsubmit="sendContact(event)">
+        <input type="text" placeholder="Votre nom" required />
+        <input type="tel" placeholder="Votre téléphone" required />
+        <input type="email" placeholder="Votre email" />
+        <textarea placeholder="Votre message..." rows="4" required></textarea>
+        <button type="submit" class="btn-primary">Envoyer <i class="fas fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <span class="logo-sun">☀</span>
+          <span>RésidenceDuSoleil</span>
+        </div>
+        <p>Votre partenaire de confiance pour la location de logements d'exception en Tunisie.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navigation</h4>
+        <a href="index.html">Accueil</a>
+        <a href="rentals.html">Logements</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="footer-links">
+        <h4>Types</h4>
+        <a href="rentals.html?type=Appartement">Appartements</a>
+        <a href="rentals.html?type=Studio">Studios</a>
+        <a href="rentals.html?type=Villa">Villas</a>
+      </div>
+      <div class="footer-social">
+        <h4>Suivez-nous</h4>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 RésidenceDuSoleil. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading" class="loading-overlay">
+    <div class="loader">
+      <span class="loader-sun">☀</span>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

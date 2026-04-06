@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logements – RésidenceDuSoleil</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <span class="logo-sun">☀</span>
+      <span>RésidenceDuSoleil</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Accueil</a>
+      <a href="rentals.html" class="active">Logements</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="admin/login.html" class="btn-admin"><i class="fas fa-lock"></i> Admin</a>
+    </div>
+    <button class="nav-burger" onclick="toggleNav()"><i class="fas fa-bars"></i></button>
+  </nav>
+
+  <div class="page-hero rentals-hero">
+    <h1>Nos Logements</h1>
+    <p>Trouvez le logement qui correspond à vos envies</p>
+  </div>
+
+  <section class="rentals-section">
+    <!-- FILTERS SIDEBAR -->
+    <aside class="filters-sidebar">
+      <div class="filter-header">
+        <h3><i class="fas fa-sliders-h"></i> Filtres</h3>
+        <button onclick="clearFilters()" class="clear-btn">Réinitialiser</button>
+      </div>
+
+      <div class="filter-group">
+        <label>Recherche rapide</label>
+        <div class="search-input-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="filterSearch" placeholder="Nom, quartier..." oninput="applyFilters()" />
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Type de logement</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item">
+            <input type="checkbox" value="Appartement" onchange="applyFilters()" class="filter-type" /> Appartement
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" value="Studio" onchange="applyFilters()" class="filter-type" /> Studio
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" value="Villa" onchange="applyFilters()" class="filter-type" /> Villa
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Chambres</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" value="1" onchange="applyFilters()" class="filter-rooms" /> 1 chambre</label>
+          <label class="checkbox-item"><input type="checkbox" value="2" onchange="applyFilters()" class="filter-rooms" /> 2 chambres</label>
+          <label class="checkbox-item"><input type="checkbox" value="3" onchange="applyFilters()" class="filter-rooms" /> 3 chambres</label>
+          <label class="checkbox-item"><input type="checkbox" value="4" onchange="applyFilters()" class="filter-rooms" /> 4+ chambres</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Prix mensuel max: <strong id="priceLabel">5000 DT</strong></label>
+        <input type="range" id="filterPrice" min="200" max="5000" step="50" value="5000"
+          oninput="document.getElementById('priceLabel').textContent=this.value+' DT'; applyFilters()" class="range-slider" />
+      </div>
+
+      <div class="filter-group">
+        <label>Disponibilité</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" value="Disponible" onchange="applyFilters()" class="filter-avail" /> Disponible</label>
+          <label class="checkbox-item"><input type="checkbox" value="Loué" onchange="applyFilters()" class="filter-avail" /> Loué</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Équipements</label>
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" value="wifi" onchange="applyFilters()" class="filter-feat" /> WiFi</label>
+          <label class="checkbox-item"><input type="checkbox" value="parking" onchange="applyFilters()" class="filter-feat" /> Parking</label>
+          <label class="checkbox-item"><input type="checkbox" value="furnished" onchange="applyFilters()" class="filter-feat" /> Meublé</label>
+          <label class="checkbox-item"><input type="checkbox" value="security" onchange="applyFilters()" class="filter-feat" /> Sécurité 24h</label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <div class="rentals-main">
+      <div class="results-bar">
+        <span id="resultsCount">Chargement...</span>
+        <div class="sort-wrap">
+          <label>Trier par:</label>
+          <select id="sortBy" onchange="applyFilters()">
+            <option value="default">Par défaut</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="rooms">Chambres</option>
+            <option value="size">Surface</option>
+          </select>
+        </div>
+        <div class="view-toggle">
+          <button onclick="setView('grid')" id="viewGrid" class="active"><i class="fas fa-th"></i></button>
+          <button onclick="setView('list')" id="viewList"><i class="fas fa-list"></i></button>
+        </div>
+      </div>
+
+      <div class="properties-grid" id="rentalsGrid">
+        <!-- Injected by JS -->
+      </div>
+
+      <div id="noResults" class="no-results hidden">
+        <i class="fas fa-home"></i>
+        <p>Aucun logement ne correspond à vos critères.</p>
+        <button onclick="clearFilters()" class="btn-primary">Réinitialiser les filtres</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p>&copy; 2025 RésidenceDuSoleil. Tous droits réservés.</p>
+    </div>
+  </footer>
+
+  <div id="loading" class="loading-overlay">
+    <div class="loader"><span class="loader-sun">☀</span></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/rentals.js"></script>
+</body>
+</html>
